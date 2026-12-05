@@ -1,0 +1,5 @@
+{
+    "extName": { "message": "Jellylang Importer" },
+    "extDescription": { "message": "Import the YouTube video you are watching, with its subtitles, into your Jellylang library to learn languages." },
+    "actionTitle": { "message": "Import to Jellylang" }
+}

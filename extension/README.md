@@ -13,6 +13,10 @@ Funciona en Chrome, Edge y Brave (Manifest V3, Chrome 111 o superior). No tiene 
 
 Si la pestaña de YouTube ya estaba abierta al instalar la extensión, recárgala una vez.
 
+## Publicar en la Chrome Web Store
+
+`node extension/scripts/build.mjs` genera `extension/dist/jellylang-importer-<versión>.zip`, que apunta a `https://jellylang.com` y no pide permisos sobre `localhost`. Los pasos, los textos de la ficha y las imágenes (`store/`) están en [PUBLICAR.md](PUBLICAR.md).
+
 ## Uso
 
 El popup muestra el video de la pestaña y te deja elegir:
@@ -31,7 +35,7 @@ Recuerda el último idioma y, para cada idioma, el último curso y nivel. Volver
 | Archivo | Dónde corre | Qué hace |
 |---------|-------------|----------|
 | `youtube/inject.js` | content script | Inyecta `worker.js` en la página. |
-| `youtube/worker.js` | página de YouTube | Al abrir un video (y al navegar a otro sin recargar), pide su información a `youtubei/v1/player` **identificándose como la app de Android**. Guarda el título, el autor, la duración, la miniatura y las pistas de subtítulos en un `div` oculto (`#JELLYLANG_YT`). |
+| `youtube/worker.js` | página de YouTube | Cuando abres el popup (no mientras navegas), pide la información del video actual a `youtubei/v1/player` **identificándose como la app de Android**. Guarda el título, el autor, la duración, la miniatura y las pistas de subtítulos en un `div` oculto (`#JELLYLANG_YT`). |
 | `youtube/contentscript.js` | content script (aislado) | Responde al popup (`GetVideoInfo`, `GetVideoTracks`, `GetVideoSubs`) con lo que dejó `worker.js` y descarga la pista elegida en formato `json3`. |
 | `popup.js` | popup | Sesión, formulario y envío a `POST /api/v1/imports`. |
 
@@ -45,14 +49,14 @@ La API del reproductor (`youtubei/v1/player`) es **interna y no está aprobada p
 
 ## Privacidad
 
-- Solo se ejecuta en `https://www.youtube.com/*`.
+- Solo se ejecuta en `https://www.youtube.com/*`, y solo consulta a YouTube cuando abres el popup.
 - Solo habla con YouTube y con tu servidor de Jellylang. No usa analítica ni servicios de terceros.
 - No guarda contraseñas ni el token: el token lo lee de la cookie de la web cada vez.
 - En `chrome.storage.local` guarda solo las direcciones del servidor y tus preferencias del formulario.
 
-## Ajustes
+## Ajustes (solo en desarrollo)
 
-El icono de ajustes del popup permite cambiar la URL de la API (por defecto `http://localhost:3000`) y la de la web (`http://localhost:5173`). Para un servidor que no sea `localhost`, Chrome pide permiso para acceder a él.
+En la versión de desarrollo, el icono de ajustes del popup permite cambiar la URL de la API (por defecto `http://localhost:3000`) y la de la web (`http://localhost:5173`). Para un servidor que no sea `localhost`, Chrome pide permiso para acceder a él.
 
 ## Limitaciones
 

@@ -1,4 +1,5 @@
 import { ApiError, api, ensureHostPermission } from "./lib/api.js";
+import { CUSTOM_SERVER } from "./lib/config.js";
 import { has, locale, t } from "./lib/i18n.js";
 import { readSessionToken } from "./lib/session.js";
 import { getPrefs, getSettings, saveLanguagePrefs, savePrefs, saveSettings } from "./lib/storage.js";
@@ -17,11 +18,18 @@ let tracks = [];
 // ---- textos -----------------------------------------------------------------------------------
 document.documentElement.lang = locale;
 document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+$("open-settings").hidden = !CUSTOM_SERVER;
 $("open-settings").title = t("settings");
 $("open-settings").setAttribute("aria-label", t("settings"));
 $("course-new").placeholder = t("newCoursePlaceholder");
 
 // ---- utilidades -------------------------------------------------------------------------------
+/** Abre un enlace en una pestaña nueva y cierra el popup. */
+const openInNewTab = (url) => async () => {
+    await chrome.tabs.create({ url });
+    window.close();
+};
+
 function show(view) {
     VIEWS.forEach((id) => ($(id).hidden = id !== view));
 }
@@ -63,7 +71,7 @@ const selectedLanguage = () => user.languages.map((entry) => entry.language).fin
 // ---- arranque ---------------------------------------------------------------------------------
 async function init() {
     show("view-loading");
-    $("user").textContent = "";
+    $("greeting").textContent = "Jellylang";
     settings = await getSettings();
 
     // 1. Sesión de la web
@@ -75,7 +83,7 @@ async function init() {
         if (error instanceof ApiError && error.status === 401) return show("view-login");
         return showError(error);
     }
-    $("user").textContent = user.name || user.email;
+    $("greeting").textContent = t("welcome", { name: user.name || user.email });
     if (!user.languages?.length) return showError({ message: t("loginText") });
 
     // 2. Pestaña: ¿es un video de YouTube? (?tabId= permite probar el popup abierto como pestaña)
@@ -92,8 +100,7 @@ async function init() {
 
     // 3. Formulario
     const prefs = await getPrefs();
-    $("title").value = video.title;
-    $("thumb").src = video.image ?? `https://i.ytimg.com/vi/${encodeURIComponent(video.videoId)}/mqdefault.jpg`;
+    $("title").textContent = video.title;
     $("open-after").checked = prefs.openAfterImport;
 
     const languages = user.languages.map((entry) => entry.language);
@@ -152,6 +159,8 @@ async function importVideo(event) {
     const tid = Number($("tracks").value);
     const courseValue = $("course").value;
     const newCourse = $("course-new").value.trim();
+    const title = $("title").textContent.trim().slice(0, 300);
+    if (!title) return $("title").focus();
     if (courseValue === NEW_COURSE && !newCourse) return $("course-new").focus();
 
     show("view-progress");
@@ -161,7 +170,7 @@ async function importVideo(event) {
             source: "youtube",
             language_id: language.id,
             level: $("level").value,
-            video: { id: video.videoId, title: $("title").value.trim(), author: video.author, duration: video.duration },
+            video: { id: video.videoId, title, author: video.author, duration: video.duration },
             track: { language: subtitles.language, kind: subtitles.kind, format: subtitles.format, content: subtitles.content },
         };
         if (courseValue === NEW_COURSE) body.course_title = newCourse;
@@ -173,10 +182,14 @@ async function importVideo(event) {
         await saveLanguagePrefs(language.id, { courseId: result.lesson.course_id, level: $("level").value });
         await savePrefs({ openAfterImport: $("open-after").checked });
 
+        // Con "abrir al terminar" la lección se abre en una pestaña nueva y el popup se cierra
+        if ($("open-after").checked) {
+            await chrome.tabs.create({ url: lessonUrl });
+            return window.close();
+        }
         $("done-title").textContent = t(result.created ? "done" : "updated");
-        $("open-lesson").onclick = () => chrome.tabs.create({ url: lessonUrl });
+        $("open-lesson").onclick = openInNewTab(lessonUrl);
         show("view-done");
-        if ($("open-after").checked) chrome.tabs.create({ url: lessonUrl });
     } catch (error) {
         showError(error);
     }
@@ -192,7 +205,7 @@ $("course").addEventListener("change", () => {
 });
 $("level").addEventListener("change", () => saveLanguagePrefs(selectedLanguage().id, { level: $("level").value }));
 $("open-after").addEventListener("change", () => savePrefs({ openAfterImport: $("open-after").checked }));
-$("login-button").addEventListener("click", () => chrome.tabs.create({ url: `${settings.appUrl.replace(/\/+$/, "")}/login` }));
+$("login-button").addEventListener("click", () => openInNewTab(`${settings.appUrl.replace(/\/+$/, "")}/login`)());
 $("error-back").addEventListener("click", init);
 
 $("open-settings").addEventListener("click", async () => {

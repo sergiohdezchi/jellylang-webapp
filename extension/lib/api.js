@@ -25,7 +25,7 @@ export async function api({ apiUrl, token }, path, { method = "GET", body } = {}
     return data;
 }
 
-/** Permiso para hablar con un servidor que no sea localhost. Debe pedirse durante un clic del usuario. */
+/** Permiso para hablar con un servidor propio (solo en desarrollo). Debe pedirse durante un clic del usuario. */
 export async function ensureHostPermission(...urls) {
     const origins = urls.map((url) => `${new URL(url).origin}/*`);
     if (await chrome.permissions.contains({ origins })) return true;

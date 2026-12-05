@@ -1,7 +1,8 @@
 // Ajustes y preferencias en chrome.storage.local. Nunca se guardan contraseñas ni el token.
-export const DEFAULTS = { apiUrl: "http://localhost:3000", appUrl: "http://localhost:5173" };
+import { CUSTOM_SERVER, DEFAULTS } from "./config.js";
 
 export async function getSettings() {
+    if (!CUSTOM_SERVER) return { ...DEFAULTS };
     const stored = await chrome.storage.local.get(["apiUrl", "appUrl"]);
     return { ...DEFAULTS, ...stored };
 }

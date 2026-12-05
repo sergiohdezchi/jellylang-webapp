@@ -9,9 +9,8 @@
     <body>
         <header class="top">
             <img class="logo" src="icons/icon-48.png" alt="" />
-            <strong>Jellylang</strong>
-            <span id="user" class="muted"></span>
-            <button id="open-settings" class="icon-button" type="button">
+            <h2 id="greeting">Jellylang</h2>
+            <button id="open-settings" class="icon-button" type="button" hidden>
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
                 </svg>
@@ -20,63 +19,60 @@
 
         <main>
             <section id="view-loading" class="center">
-                <span class="spinner"></span>
-                <p data-i18n="loading"></p>
+                <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <p class="muted" data-i18n="loading"></p>
             </section>
 
             <section id="view-login" class="center" hidden>
-                <h2 data-i18n="loginTitle"></h2>
+                <h3 data-i18n="loginTitle"></h3>
                 <p class="muted" data-i18n="loginText"></p>
                 <button id="login-button" class="primary" type="button" data-i18n="loginButton"></button>
             </section>
 
             <section id="view-unsupported" class="center" hidden>
-                <h2 data-i18n="unsupportedTitle"></h2>
+                <h3 data-i18n="unsupportedTitle"></h3>
                 <p class="muted" data-i18n="unsupportedText"></p>
             </section>
 
             <form id="view-form" hidden>
-                <div class="video">
-                    <img id="thumb" alt="" />
-                    <label class="grow">
-                        <span data-i18n="title"></span>
-                        <textarea id="title" rows="2" maxlength="300" required></textarea>
-                    </label>
-                </div>
+                <!-- El título se puede editar antes de importar -->
+                <h3 id="title" class="video-title" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true"></h3>
 
                 <label>
-                    <span data-i18n="language"></span>
+                    <span class="sr-only" data-i18n="language"></span>
                     <select id="language"></select>
                 </label>
 
-                <label id="tracks-field" hidden>
-                    <span data-i18n="subtitles"></span>
-                    <select id="tracks"></select>
-                </label>
-                <p id="no-tracks" class="notice" hidden></p>
+                <button id="import" class="primary big" type="submit" data-i18n="import"></button>
 
-                <label>
-                    <span data-i18n="course"></span>
-                    <select id="course"></select>
-                </label>
-                <input id="course-new" type="text" maxlength="200" hidden />
+                <div class="card">
+                    <label id="tracks-field" hidden>
+                        <span data-i18n="subtitles"></span>
+                        <select id="tracks"></select>
+                    </label>
+                    <p id="no-tracks" class="notice" hidden></p>
 
-                <label>
-                    <span data-i18n="level"></span>
-                    <select id="level">
-                        <option value="" data-i18n="noLevel"></option>
-                        <option value="beginner" data-i18n="beginner"></option>
-                        <option value="intermediate" data-i18n="intermediate"></option>
-                        <option value="advanced" data-i18n="advanced"></option>
-                    </select>
-                </label>
+                    <label>
+                        <span data-i18n="course"></span>
+                        <select id="course"></select>
+                    </label>
+                    <input id="course-new" type="text" maxlength="200" hidden />
 
-                <label class="check">
-                    <input id="open-after" type="checkbox" />
-                    <span data-i18n="openAfter"></span>
-                </label>
+                    <label>
+                        <span data-i18n="level"></span>
+                        <select id="level">
+                            <option value="" data-i18n="noLevel"></option>
+                            <option value="beginner" data-i18n="beginner"></option>
+                            <option value="intermediate" data-i18n="intermediate"></option>
+                            <option value="advanced" data-i18n="advanced"></option>
+                        </select>
+                    </label>
 
-                <button id="import" class="primary" type="submit" data-i18n="import"></button>
+                    <label class="check">
+                        <input id="open-after" type="checkbox" />
+                        <span data-i18n="openAfter"></span>
+                    </label>
+                </div>
             </form>
 
             <section id="view-progress" class="center" hidden>
@@ -86,17 +82,18 @@
 
             <section id="view-done" class="center" hidden>
                 <span class="done-icon">✓</span>
-                <h2 id="done-title"></h2>
+                <h3 id="done-title"></h3>
                 <button id="open-lesson" class="primary" type="button" data-i18n="openLesson"></button>
             </section>
 
             <section id="view-error" class="center" hidden>
+                <span class="done-icon error-icon">!</span>
                 <p id="error-text" class="notice"></p>
                 <button id="error-back" type="button" data-i18n="retry"></button>
             </section>
 
             <form id="view-settings" hidden>
-                <h2 data-i18n="settings"></h2>
+                <h3 data-i18n="settings"></h3>
                 <label>
                     <span data-i18n="apiUrl"></span>
                     <input id="api-url" type="url" required />

@@ -13,3 +13,6 @@ api/config/master.key
 
 # Extensión de referencia de terceros (no se versiona)
 extension_example/
+
+# Paquete de la extensión para la Chrome Web Store (se genera con extension/scripts/build.mjs)
+extension/dist/

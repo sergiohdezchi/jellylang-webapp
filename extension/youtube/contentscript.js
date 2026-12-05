@@ -28,10 +28,12 @@
         return id ? document.getElementById(`jellylang-video-${id}`) : null;
     }
 
-    /** Espera a que worker.js termine de cargar el video actual (reintenta una vez si falló). */
+    /** Pide a worker.js el video actual y espera a que termine de cargarlo (reintenta una vez si falló). */
     async function videoNode() {
         let retried = false;
         for (let i = 0; i < 120; i++) {
+            // El primero basta; los siguientes cubren el caso de que worker.js aún no estuviera escuchando
+            if (i === 0 || (i % 10 === 0 && !currentNode())) window.dispatchEvent(new CustomEvent("jellylang:load"));
             const node = currentNode();
             if (node?.dataset.status === "ready") return node;
             if (node?.dataset.status === "error") {

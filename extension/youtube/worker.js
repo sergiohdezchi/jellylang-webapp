@@ -1,8 +1,8 @@
 // Corre en el contexto de la página de YouTube.
 //
-// Para cada video que se abre, pide su información a la API del reproductor de YouTube identificándose
-// como la app de Android: así YouTube devuelve URLs de subtítulos que se pueden descargar sin el token
-// que exige la web. Es una API interna, no aprobada por YouTube (la misma técnica que usa yt-dlp).
+// Cuando el usuario abre el popup de la extensión (y solo entonces), pide la información del video actual a la
+// API del reproductor de YouTube identificándose como la app de Android: así YouTube devuelve URLs de
+// subtítulos que se pueden descargar sin el token que exige la web. Es una API interna, no aprobada por YouTube (la misma técnica que usa yt-dlp).
 //
 // El resultado se deja en un <div> oculto (#JELLYLANG_YT): es el canal hacia contentscript.js, que vive en el
 // mundo aislado de la extensión y no ve las variables de la página, pero sí el DOM.
@@ -102,23 +102,9 @@
         }
     }
 
-    // YouTube es una SPA: hay que volver a cargar cuando cambia la URL sin recargar la página
-    let lastHref = location.href;
-    const onNavigate = () => {
-        if (location.href === lastHref) return;
-        lastHref = location.href;
-        load();
-    };
-    window.addEventListener("yt-navigate-finish", onNavigate);
-    window.addEventListener("popstate", onNavigate);
-
-    // El content script pide reintentar si la carga falló
+    // Nada se pide a YouTube mientras navegas: el content script lo solicita cuando abres el popup.
+    // Lee la URL en ese momento, así que funciona igual tras navegar sin recargar (YouTube es una SPA).
+    window.addEventListener("jellylang:load", () => load());
+    // Reintento si la carga falló
     window.addEventListener("jellylang:refresh", () => load({ force: true }));
-
-    const start = () => {
-        load();
-        new MutationObserver(onNavigate).observe(document.body, { childList: true, subtree: true });
-    };
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
-    else start();
 })();

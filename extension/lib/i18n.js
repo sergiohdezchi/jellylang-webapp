@@ -1,5 +1,6 @@
 const messages = {
     es: {
+        welcome: "¡Hola, {name}!",
         loading: "Cargando…",
         loginTitle: "Inicia sesión en Jellylang",
         loginText: "La extensión usa la sesión de la web de Jellylang. Entra allí y vuelve a abrir la extensión.",
@@ -45,6 +46,7 @@ const messages = {
         "err.unexpected": "Algo salió mal.",
     },
     en: {
+        welcome: "Welcome {name}!",
         loading: "Loading…",
         loginTitle: "Sign in to Jellylang",
         loginText: "The extension uses your Jellylang website session. Sign in there and reopen the extension.",

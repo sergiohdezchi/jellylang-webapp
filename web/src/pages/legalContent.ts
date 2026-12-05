@@ -18,7 +18,7 @@ type Locale = "es" | "en";
 export const PRIVACY: Record<Locale, LegalDoc> = {
     es: {
         title: "Política de privacidad",
-        updated: "Última actualización: 24 de noviembre de 2026",
+        updated: "Última actualización: 26 de noviembre de 2026",
         intro: "Jellylang es una aplicación para aprender idiomas leyendo y escuchando contenido real. Esta política explica qué datos tratamos, para qué y qué control tienes sobre ellos.",
         sections: [
             {
@@ -55,6 +55,19 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
                 ],
             },
             {
+                title: "Extensión del navegador (Jellylang Importer)",
+                paragraphs: [
+                    "La extensión para Chrome sirve para una sola cosa: importar a tu biblioteca de Jellylang el video de YouTube que estás viendo, con sus subtítulos. Solo actúa cuando abres la extensión y pulsas «Importar».",
+                ],
+                items: [
+                    "Qué lee: en la pestaña de YouTube que tienes abierta, el identificador, título, autor, duración y miniatura del video y la lista de subtítulos disponibles; y la pista de subtítulos que eliges. No lee tu historial, otras pestañas ni otras webs.",
+                    "Sesión: lee la cookie de sesión de jellylang.com (jellylang_token) para enviar la importación a tu cuenta. No guarda ese token ni tu contraseña.",
+                    "Qué envía: solo a los servidores de Jellylang, y solo el video y los subtítulos que decides importar, junto con el idioma, curso y nivel que elijas. No usa analítica, publicidad ni servicios de terceros.",
+                    "Qué guarda en tu navegador: tus preferencias del formulario (último idioma, curso y nivel). Se borran al desinstalar la extensión.",
+                    "El uso de la información recibida a través de la extensión cumple la Política de datos de usuario de la Chrome Web Store, incluidos los requisitos de uso limitado: no la vendemos, no la usamos para publicidad ni para fines ajenos a la importación, y nadie la lee salvo para seguridad, cumplimiento legal o con tu permiso.",
+                ],
+            },
+            {
                 title: "Conservación y venta de datos",
                 paragraphs: [
                     "Conservamos tus datos mientras tengas la cuenta. No vendemos ni compartimos tus datos personales con terceros con fines comerciales.",
@@ -78,7 +91,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
     },
     en: {
         title: "Privacy Policy",
-        updated: "Last updated: November 24, 2026",
+        updated: "Last updated: November 26, 2026",
         intro: "Jellylang is an app for learning languages by reading and listening to real content. This policy explains what data we process, why, and what control you have over it.",
         sections: [
             {
@@ -112,6 +125,19 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
                 title: "Cookies and local storage",
                 paragraphs: [
                     "We use your browser's local storage to keep you signed in and remember your language, and a session cookie so the browser extension can import content into your account. We do not use our own advertising or tracking cookies. Google (reCAPTCHA and sign-in) may set its own.",
+                ],
+            },
+            {
+                title: "Browser extension (Jellylang Importer)",
+                paragraphs: [
+                    "The Chrome extension has a single purpose: importing the YouTube video you are watching, with its subtitles, into your Jellylang library. It only acts when you open the extension and click “Import”.",
+                ],
+                items: [
+                    "What it reads: on the YouTube tab you have open, the video's ID, title, author, duration and thumbnail and the list of available subtitles; and the subtitle track you choose. It does not read your history, other tabs or other websites.",
+                    "Session: it reads the jellylang.com session cookie (jellylang_token) to send the import to your account. It does not store that token or your password.",
+                    "What it sends: only to Jellylang's servers, and only the video and subtitles you decide to import, along with the language, course and level you choose. It uses no analytics, advertising or third-party services.",
+                    "What it stores in your browser: your form preferences (last language, course and level). They are deleted when you uninstall the extension.",
+                    "The use of information received through the extension adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements: we do not sell it, we do not use it for advertising or for purposes unrelated to importing, and no one reads it except for security, legal compliance or with your permission.",
                 ],
             },
             {

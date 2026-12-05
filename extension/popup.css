@@ -1,6 +1,7 @@
 :root {
     --bg: #f5f6fd;
     --surface: #fff;
+    --card: #ebedf9;
     --border: #dfe2f3;
     --text: #0c1944;
     --muted: #5a6388;
@@ -16,6 +17,7 @@
     :root {
         --bg: #0e1226;
         --surface: #161b34;
+        --card: #1b2140;
         --border: #2c3358;
         --text: #e8eaf6;
         --muted: #9aa3c7;
@@ -37,7 +39,7 @@
 }
 
 body {
-    width: 360px;
+    width: 320px;
     min-height: 160px;
     margin: 0;
     background: var(--bg);
@@ -48,25 +50,22 @@ body {
 .top {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 12px 10px 14px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    padding: 14px 14px 0;
+}
+
+.top h2 {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .logo {
     display: block;
-    width: 24px;
-    height: 24px;
-}
-
-#user {
-    margin-left: auto;
-    max-width: 150px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 12px;
+    width: 28px;
+    height: 28px;
 }
 
 .icon-button {
@@ -78,10 +77,6 @@ body {
     border: 0;
     background: none;
     color: var(--muted);
-}
-
-#user:empty + .icon-button {
-    margin-left: auto;
 }
 
 main {
@@ -101,7 +96,8 @@ main > form {
     padding: 12px 4px;
 }
 
-h2 {
+h2,
+h3 {
     margin: 0;
     font-size: 16px;
 }
@@ -164,20 +160,49 @@ textarea:focus {
     cursor: pointer;
 }
 
-.video {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
+.video-title {
+    margin: 0;
+    padding: 8px 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 17px;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+    max-height: 5.5em;
+    overflow-y: auto;
 }
 
-.video img {
-    width: 104px;
-    aspect-ratio: 16 / 9;
-    margin-top: 20px;
-    object-fit: cover;
-    border-radius: 6px;
-    background: var(--border);
-    flex-shrink: 0;
+.video-title:hover {
+    border-color: var(--border);
+}
+
+.video-title:focus {
+    outline: 2px solid var(--accent);
+    background: var(--surface);
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--card);
+}
+
+.card select,
+.card input[type="text"] {
+    background: var(--surface);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 button {
@@ -204,6 +229,11 @@ button:disabled {
     color: var(--accent-contrast);
 }
 
+.big {
+    min-height: 44px;
+    font-size: 16px;
+}
+
 .primary:hover:not(:disabled) {
     background: var(--accent-hover);
 }
@@ -224,6 +254,40 @@ button:disabled {
     color: var(--danger);
     font-size: 13px;
     text-align: left;
+}
+
+.dots {
+    display: flex;
+    gap: 6px;
+}
+
+.dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: bounce 1s ease-in-out infinite;
+}
+
+.dots span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.dots span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes bounce {
+    0%,
+    80%,
+    100% {
+        opacity: 0.25;
+        transform: scale(0.8);
+    }
+    40% {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .spinner {
@@ -251,4 +315,9 @@ button:disabled {
     color: var(--accent-contrast);
     font-size: 22px;
     font-weight: 700;
+}
+
+.error-icon {
+    background: var(--danger);
+    color: var(--bg);
 }
