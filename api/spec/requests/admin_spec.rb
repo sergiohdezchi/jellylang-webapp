@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Panel de administración", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let!(:admin) { create_user(email: "admin@example.com").tap { |u| u.update!(admin: true) } }
   let!(:member) { create_user(email: "ana@example.com") }
   let(:admin_headers) { auth_headers(admin) }
@@ -180,6 +182,111 @@ RSpec.describe "Panel de administración", type: :request do
       expect(response).to have_http_status(:no_content)
       expect(User.exists?(member.id)).to eq(false)
       expect(Lesson.exists?(lesson.id)).to eq(false)
+    end
+  end
+
+  describe "impersonación" do
+    def impersonation_headers
+      post "/api/v1/admin/users/#{member.id}/impersonate", headers: admin_headers
+      { "Authorization" => "Bearer #{json['token']}" }
+    end
+
+    it "permite ver la app como el usuario, sin acceso al panel y sin tocar la cookie de la extensión" do
+      headers = impersonation_headers
+
+      get "/api/v1/auth/me", headers: headers
+      expect(json["email"]).to eq("ana@example.com")
+      expect(response.headers["Set-Cookie"].to_s).not_to include("jellylang_token=")
+
+      get "/api/v1/admin/users", headers: headers
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "caduca en una hora" do
+      headers = impersonation_headers
+
+      travel 61.minutes do
+        get "/api/v1/auth/me", headers: headers
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    it "deja de valer si el administrador pierde el rol, se desactiva o cambia su contraseña" do
+      headers = impersonation_headers
+
+      [{ admin: false }, { disabled_at: Time.current }, { password_changed_at: 1.minute.from_now }].each do |change|
+        admin.update_columns(change)
+        get "/api/v1/auth/me", headers: headers
+        expect(response).to have_http_status(:unauthorized), change.keys.first.to_s
+        admin.update_columns(admin: true, disabled_at: nil, password_changed_at: nil)
+      end
+    end
+
+    it "deja de valer si el usuario pasa a ser administrador" do
+      headers = impersonation_headers
+      member.update!(admin: true)
+
+      get "/api/v1/auth/me", headers: headers
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "al leer no registra actividad ni progreso, y no da error" do
+      language = member.current_language
+      lesson = member.lessons.create!(language: language, title: "Una", source_type: "text")
+      lesson.replace_segments!([{ text: "Hello world." }])
+      headers = impersonation_headers
+
+      get "/api/v1/lessons/#{lesson.id}", headers: headers
+      patch "/api/v1/lessons/#{lesson.id}", params: { progress_page: 3, completed: true }, headers: headers, as: :json
+      post "/api/v1/stats/activity", params: { language_id: language.id, words_read: 50 }, headers: headers, as: :json
+      post "/api/v1/user_words/bulk", params: { language_id: language.id, terms: %w[hello world] }, headers: headers, as: :json
+
+      expect(json["terms"]).to eq([])
+      expect(lesson.reload).to have_attributes(progress_page: 0, completed_at: nil, last_opened_at: nil)
+      expect(member.daily_stats).to be_empty
+      expect(member.user_words).to be_empty
+    end
+
+    it "es de solo lectura: rechaza cualquier cambio" do
+      language = member.current_language
+      lesson = member.lessons.create!(language: language, title: "Una", source_type: "text")
+      headers = impersonation_headers
+
+      [
+        [:patch, "/api/v1/auth/me", { name: "Otro" }],
+        [:post, "/api/v1/jellies", { language_id: language.id, term: "hello" }],
+        [:put, "/api/v1/user_words", { language_id: language.id, term: "hello", status: "known" }],
+        [:post, "/api/v1/courses", { language_id: language.id, title: "Curso" }],
+        [:post, "/api/v1/lessons", { language_id: language.id, source_type: "text", content: "Hello." }],
+        [:patch, "/api/v1/lessons/#{lesson.id}", { title: "Cambiada", progress_page: 1 }],
+        [:delete, "/api/v1/lessons/#{lesson.id}", {}],
+        [:post, "/api/v1/reviews", { jelly_id: 1, rating: 3 }],
+        [:post, "/api/v1/imports", { language_id: language.id }]
+      ].each do |verb, path, params|
+        public_send(verb, path, params: params, headers: headers, as: :json)
+        expect(response).to have_http_status(:forbidden), "#{verb} #{path}"
+        expect(json["code"]).to eq("impersonation_read_only"), "#{verb} #{path}"
+      end
+
+      expect(member.reload.name).to be_nil
+      expect(lesson.reload.title).to eq("Una")
+      expect(member.lessons.count).to eq(1)
+      expect(member.courses).to be_empty
+      expect(member.jellies).to be_empty
+      expect(member.user_words).to be_empty
+    end
+
+    it "solo la puede iniciar un administrador, y no sobre administradores ni cuentas desactivadas" do
+      other = create_user(email: "luis@example.com")
+      post "/api/v1/admin/users/#{other.id}/impersonate", headers: auth_headers(member)
+      expect(response).to have_http_status(:forbidden)
+
+      post "/api/v1/admin/users/#{admin.id}/impersonate", headers: admin_headers
+      expect(json["code"]).to eq("impersonate_admin")
+
+      member.update!(disabled_at: Time.current)
+      post "/api/v1/admin/users/#{member.id}/impersonate", headers: admin_headers
+      expect(json["code"]).to eq("impersonate_disabled")
     end
   end
 

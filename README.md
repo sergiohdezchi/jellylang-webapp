@@ -121,9 +121,21 @@ Si tu base de datos se sembró antes con `password123`, esas cuentas conservan s
 - En `/admin` (icono de escudo en la cabecera, solo para administradores):
   - **Resumen:** usuarios, actividad de la semana, lecciones, Jellies e importaciones fallidas recientes (útil para ver si yt-dlp dejó de funcionar).
   - **Ajustes:** activar o desactivar la importación con yt-dlp y el registro abierto. Se aplican al momento en la API y en el worker.
-  - **Usuarios:** buscar, crear cuentas (también con el registro cerrado), dar o quitar el rol de administrador, desactivar (corta sus sesiones al momento), cambiar la contraseña y borrar con todos sus datos.
+  - **Usuarios:** buscar, crear cuentas (también con el registro cerrado), dar o quitar el rol de administrador, desactivar (corta sus sesiones al momento), cambiar la contraseña, borrar con todos sus datos e [impersonar](#impersonar-usuarios).
   - **Idiomas:** añadir (código ISO 639 de 2-3 letras), renombrar, desactivar (deja de ofrecerse, pero quien ya lo estudia lo conserva) y borrar si nadie lo usa.
 - Nadie puede quitarse el rol de administrador, desactivarse ni borrarse a sí mismo, así que siempre queda al menos un administrador.
+
+#### Impersonar usuarios
+
+El botón **Impersonar** de la pestaña Usuarios permite ver Jellylang como otra persona, en **solo lectura**, para dar soporte. La cabecera cambia de color y muestra su email y el botón **Salir**, que devuelve a la cuenta del administrador.
+
+- Afecta solo a la pestaña actual y caduca en 1 hora. El token deja de valer antes si el administrador pierde el rol, se desactiva o cambia su contraseña.
+- No se puede impersonar a administradores ni a cuentas desactivadas.
+- La API rechaza cualquier petición que no sea `GET`/`HEAD` (`403 impersonation_read_only`) y la web lo avisa.
+- El lector guarda cosas por su cuenta al leer (progreso, lección completada, palabras leídas, tiempo de escucha y palabras conocidas al pasar de página): esas peticiones se responden sin guardar nada. Tampoco se actualiza la última apertura de la lección.
+- Cambiar de idioma en la cabecera solo cambia la vista.
+- La extensión del navegador sigue usando la cuenta del administrador.
+- Cada inicio queda en el log de la API (`[admin] el administrador X impersona al usuario Y`).
 
 **Ajustes: panel, entorno y valor por defecto.** Cada ajuste usa el valor guardado en el panel; si no hay, el de su variable de entorno (`YTDLP_ENABLED`, `SIGNUPS_ENABLED`); y si tampoco, el valor por defecto (activado). El panel indica de dónde sale el valor y permite volver al de la variable de entorno.
 
@@ -353,6 +365,7 @@ Todas las rutas cuelgan de `/api/v1` y, salvo registro, login e idiomas, requier
 | GET | `/admin/overview` | Resumen del sistema (solo administradores, como todo `/admin`) |
 | GET, PATCH, DELETE | `/admin/settings[/:key]` | Ver, cambiar o restablecer ajustes (`ytdlp_enabled`, `signups_enabled`) |
 | GET, POST, PATCH, DELETE | `/admin/users[/:id]` | Usuarios: listar (`q`, `role`, `status`), crear, cambiar `admin`/`disabled`/`password`/`name`, borrar |
+| POST | `/admin/users/:id/impersonate` | Token temporal de solo lectura para ver la app como ese usuario |
 | GET, POST, PATCH, DELETE | `/admin/languages[/:id]` | Idiomas: listar con su uso, crear, renombrar/activar, borrar si no se usa |
 | GET | `/lessons/:id` | Lección con segmentos, vocabulario del usuario y frases |
 | PATCH | `/lessons/:id` | Título, curso, nivel, `progress_page`, `completed` |

@@ -65,6 +65,17 @@ module Api
           head :no_content
         end
 
+        # Token temporal para ver la app como otro usuario, en solo lectura (soporte). Queda registrado en el log.
+        def impersonate
+          user = User.find(params[:id])
+          # Impersonar a un administrador (o a uno mismo) no aporta nada y permitiría actuar en el panel en su nombre
+          raise ApiError.new(I18n.t("errors.admin.impersonate_admin"), code: "impersonate_admin") if user.admin?
+          raise ApiError.new(I18n.t("errors.admin.impersonate_disabled"), code: "impersonate_disabled") if user.disabled?
+
+          Rails.logger.info("[admin] el administrador #{current_user.id} impersona al usuario #{user.id}")
+          render json: { token: JsonWebToken.encode(user.id, actor_id: current_user.id) }
+        end
+
         private
 
         # Nadie puede quitarse el rol, desactivarse o borrarse a sí mismo: evita quedarse fuera del panel

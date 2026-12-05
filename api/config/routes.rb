@@ -52,7 +52,9 @@ Rails.application.routes.draw do
       namespace :admin do
         get "overview", to: "overview#show"
         resources :settings, only: %i[index update destroy]
-        resources :users, only: %i[index create update destroy]
+        resources :users, only: %i[index create update destroy] do
+          post :impersonate, on: :member
+        end
         resources :languages, only: %i[index create update destroy]
       end
     end

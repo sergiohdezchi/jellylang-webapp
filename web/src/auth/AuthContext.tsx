@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { api, getToken, onUnauthorized, setToken } from "../api/client";
+import { api, getToken, isImpersonating, onUnauthorized, setToken, stopImpersonation } from "../api/client";
 import type { Language, User } from "../api/types";
 
 interface AuthResponse {
@@ -55,6 +55,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [loading, setLoading] = useState(Boolean(getToken()));
 
     const logout = useCallback(() => {
+        // Impersonando, salir (o que caduque la sesión) solo devuelve a la cuenta del administrador
+        if (isImpersonating()) return stopImpersonation();
         // Borra también la cookie de sesión que usa la extensión del navegador (si falla, no importa)
         api("/auth/session", { method: "DELETE" }).catch(() => {});
         setToken(null);
@@ -135,12 +137,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const updateUser = useCallback(
         async (data: Record<string, unknown>) => {
+            // Impersonando (solo lectura), cambiar de idioma solo cambia la vista: no se guarda en la cuenta
+            if (user && isImpersonating() && Object.keys(data).join() === "current_language_id") {
+                const chosen = user.languages.find((l) => l.language.id === data.current_language_id)?.language;
+                const viewed = { ...user, current_language: chosen ?? user.current_language };
+                setUser(viewed);
+                queryClient.invalidateQueries();
+                return viewed;
+            }
             const updated = await api<User>("/auth/me", { method: "PATCH", body: data });
             setUser(updated);
             if (data.current_language_id) queryClient.invalidateQueries();
             return updated;
         },
-        [queryClient],
+        [queryClient, user],
     );
 
     const value = useMemo(

@@ -1,6 +1,8 @@
 module Api
   module V1
     class LessonsController < ApplicationController
+      # update se comprueba dentro: el lector guarda ahí el progreso por su cuenta
+      skip_before_action :enforce_read_only!, only: :update
       before_action :require_ytdlp!, only: %i[youtube reimport]
 
       def index
@@ -15,7 +17,7 @@ module Api
 
       def show
         lesson = current_user.lessons.includes(:segments, :language).find(params[:id])
-        lesson.update_column(:last_opened_at, Time.current) if lesson.ready?
+        lesson.update_column(:last_opened_at, Time.current) if lesson.ready? && !impersonating?
 
         text = lesson.segments.map(&:text).join(" ")
         terms = Text::Tokenizer.terms(text)
@@ -96,6 +98,12 @@ module Api
 
       def update
         lesson = current_user.lessons.find(params[:id])
+        if impersonating?
+          # El progreso se responde sin guardarlo; cualquier otro cambio se rechaza
+          reject_write! if (params.keys & %w[title level course_id]).any?
+          return render json: lesson.summary_json
+        end
+
         attrs = params.permit(:title, :level, :course_id, :progress_page)
         attrs[:course_id] = nil if attrs.key?(:course_id) && attrs[:course_id].blank?
         if params.key?(:completed)

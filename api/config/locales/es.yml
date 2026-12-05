@@ -41,10 +41,13 @@ es:
       no_subtitles: "El video no tiene subtítulos en '%{language}'. Sube un archivo SRT/VTT."
       ytdlp_missing: "yt-dlp no está instalado en el servidor"
       ytdlp_disabled: "La importación con yt-dlp está desactivada en este servidor. Importa el video con la extensión de Jellylang o sube un archivo SRT/VTT."
+    impersonation_read_only: "Estás viendo la cuenta de otra persona: es de solo lectura"
     admin:
       forbidden: "Necesitas permisos de administrador"
       self: "No puedes quitarte el rol de administrador, desactivarte ni borrarte a ti mismo"
       last_admin: "Debe quedar al menos un administrador activo"
+      impersonate_admin: "No se puede impersonar a un administrador"
+      impersonate_disabled: "No se puede impersonar una cuenta desactivada"
       language_in_use: "Ese idioma está en uso: desactívalo en lugar de borrarlo"
       unknown_setting: "Ajuste desconocido: %{key}"
     import:

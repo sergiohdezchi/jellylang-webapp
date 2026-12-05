@@ -1,7 +1,7 @@
 import Avatar from "../../components/Avatar/Avatar";
 import { useEffect, useState, type FormEvent } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "../../api/client";
+import { api, startImpersonation } from "../../api/client";
 import type { AdminUser, Paginated } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -64,6 +64,12 @@ export default function UsersTab() {
         onError: fail,
     });
 
+    const impersonate = useMutation({
+        mutationFn: (id: number) => api<{ token: string }>(`/admin/users/${id}/impersonate`, { method: "POST" }),
+        onSuccess: ({ token }) => startImpersonation(token),
+        onError: fail,
+    });
+
     function changePassword(user: AdminUser) {
         const password = window.prompt(t("admin.password_prompt", { email: user.email }));
         if (password === null) return;
@@ -77,7 +83,7 @@ export default function UsersTab() {
 
     const day = (value: string | null) => (value ? new Date(value.length === 10 ? `${value}T12:00:00` : value).toLocaleDateString(locale) : t("admin.never"));
     const totalPages = data ? Math.max(1, Math.ceil(data.total / data.per_page)) : 1;
-    const busy = update.isPending || remove.isPending;
+    const busy = update.isPending || remove.isPending || impersonate.isPending;
 
     return (
         <div className={styles.stack}>
@@ -155,6 +161,14 @@ export default function UsersTab() {
                                             <td className={styles.nowrap}>{day(user.created_at)}</td>
                                             <td>
                                                 <div className={styles.actions}>
+                                                    <button
+                                                        className="btn small"
+                                                        disabled={user.admin || user.disabled || busy}
+                                                        title={user.admin || user.disabled ? t("admin.impersonate_blocked") : t("admin.impersonate_hint")}
+                                                        onClick={() => impersonate.mutate(user.id)}
+                                                    >
+                                                        {t("admin.impersonate")}
+                                                    </button>
                                                     <button
                                                         className="btn small"
                                                         disabled={self || busy}

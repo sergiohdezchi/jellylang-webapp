@@ -150,8 +150,9 @@ module Api
       end
 
       # También renueva la cookie: así las sesiones abiertas antes de existir la extensión la obtienen al recargar la web
+      # Al impersonar no: la extensión sigue con la cuenta del administrador.
       def me
-        remember_session(request.authorization.to_s[/\ABearer (.+)\z/, 1])
+        remember_session(request.authorization.to_s[/\ABearer (.+)\z/, 1]) unless impersonating?
         render json: current_user
       end
 

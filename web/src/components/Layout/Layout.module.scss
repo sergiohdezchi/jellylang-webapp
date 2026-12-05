@@ -16,6 +16,29 @@
     border-bottom: 1px solid var(--border);
 }
 
+// Aviso permanente de que se está dentro de la cuenta de otra persona (sin tapar el contenido ni el video)
+.header.impersonating {
+    background: var(--warning-soft);
+}
+
+.impersonatedEmail {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    @include tablet {
+        display: none;
+    }
+}
+
+.readOnly {
+    color: var(--text-muted);
+
+    @include tablet {
+        display: none;
+    }
+}
+
 .inner {
     height: 100%;
     max-width: 1400px;

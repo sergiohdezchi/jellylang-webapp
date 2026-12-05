@@ -4,6 +4,9 @@ module Api
       STATUSES = %w[new learning known ignored].freeze
       MAX_BULK = 5000
 
+      # El lector llama a bulk al pasar de página: al impersonar se responde sin guardar, en lugar de dar error
+      skip_before_action :enforce_read_only!, only: :bulk
+
       # PUT /user_words { language_id, term, status, level }
       def upsert
         status = params.require(:status)
@@ -41,7 +44,8 @@ module Api
       def bulk
         language = language_param
         terms = Array(params.require(:terms)).map { |t| Text::Tokenizer.normalize(t) }.reject(&:empty?).uniq.first(MAX_BULK)
-        return render(json: { terms: [] }) if terms.empty?
+        # Al impersonar, pasar de página no marca palabras como conocidas
+        return render(json: { terms: [] }) if terms.empty? || impersonating?
 
         now = Time.current
         Word.insert_all(terms.map { |t| { language_id: language.id, term: t, created_at: now, updated_at: now } },

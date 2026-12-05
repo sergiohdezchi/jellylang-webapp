@@ -1,7 +1,11 @@
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? "/api/v1";
 const TOKEN_KEY = "jellylang.token";
 
+/** En sessionStorage: la impersonación solo afecta a esta pestaña y la sesión del administrador queda intacta. */
+const IMPERSONATION_KEY = "jellylang.impersonation";
+
 let token: string | null = readToken();
+const impersonationToken: string | null = readImpersonationToken();
 let unauthorizedHandler: (() => void) | null = null;
 
 export class ApiError extends Error {
@@ -26,8 +30,32 @@ function readToken(): string | null {
     }
 }
 
+function readImpersonationToken(): string | null {
+    try {
+        return sessionStorage.getItem(IMPERSONATION_KEY);
+    } catch {
+        return null;
+    }
+}
+
+/** Token con el que se hacen las peticiones: el de impersonación manda sobre el propio. */
 export function getToken() {
-    return token;
+    return impersonationToken ?? token;
+}
+
+export function isImpersonating() {
+    return impersonationToken !== null;
+}
+
+// Al cambiar de identidad se recarga la página: así no sobrevive ningún dato de la otra cuenta en memoria
+export function startImpersonation(value: string) {
+    sessionStorage.setItem(IMPERSONATION_KEY, value);
+    window.location.assign("/");
+}
+
+export function stopImpersonation() {
+    sessionStorage.removeItem(IMPERSONATION_KEY);
+    window.location.assign("/admin");
 }
 
 export function setToken(value: string | null) {
@@ -65,7 +93,8 @@ async function request(path: string, { method = "GET", body, query }: RequestOpt
         Accept: "application/json",
         "X-Timezone": Intl.DateTimeFormat().resolvedOptions().timeZone,
     };
-    if (token) headers.Authorization = `Bearer ${token}`;
+    const activeToken = getToken();
+    if (activeToken) headers.Authorization = `Bearer ${activeToken}`;
 
     let payload: BodyInit | undefined;
     if (body instanceof FormData) {
@@ -79,7 +108,9 @@ async function request(path: string, { method = "GET", body, query }: RequestOpt
 
     if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        if (response.status === 401 && token) unauthorizedHandler?.();
+        if (response.status === 401 && activeToken) unauthorizedHandler?.();
+        // Impersonando, cualquier intento de cambio se avisa aquí: no todas las pantallas muestran sus errores
+        if (data.code === "impersonation_read_only") window.alert(data.error);
         throw new ApiError(data.error ?? response.statusText, response.status, data.details, data.code, data);
     }
 

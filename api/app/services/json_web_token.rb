@@ -1,11 +1,15 @@
 module JsonWebToken
   ALGORITHM = "HS256".freeze
   TTL = 30.days
+  IMPERSONATION_TTL = 1.hour
 
   module_function
 
-  def encode(user_id)
-    JWT.encode({ sub: user_id, iat: Time.current.to_i, exp: TTL.from_now.to_i }, secret, ALGORITHM)
+  # Con actor_id, el token es de impersonación: "act" es el administrador que actúa como "sub", y caduca pronto.
+  def encode(user_id, actor_id: nil)
+    ttl = actor_id ? IMPERSONATION_TTL : TTL
+    claims = { sub: user_id, act: actor_id, iat: Time.current.to_i, exp: ttl.from_now.to_i }.compact
+    JWT.encode(claims, secret, ALGORITHM)
   end
 
   def decode(token)
