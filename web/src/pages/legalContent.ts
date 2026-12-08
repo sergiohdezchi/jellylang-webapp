@@ -57,14 +57,20 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
             {
                 title: "Extensión del navegador (Jellylang Importer)",
                 paragraphs: [
-                    "La extensión para Chrome sirve para una sola cosa: importar a tu biblioteca de Jellylang el video de YouTube que estás viendo, con sus subtítulos. Solo actúa cuando abres la extensión y pulsas «Importar».",
+                    "La extensión para Chrome sirve para una sola cosa: importar a tu biblioteca de Jellylang el video de YouTube que estás viendo, con sus subtítulos. Consulta el video cuando abres la extensión, y solo guarda algo en tu cuenta cuando pulsas «Importar».",
                 ],
                 items: [
-                    "Qué lee: en la pestaña de YouTube que tienes abierta, el identificador, título, autor, duración y miniatura del video y la lista de subtítulos disponibles; y la pista de subtítulos que eliges. No lee tu historial, otras pestañas ni otras webs.",
+                    "Qué lee: al abrir la extensión, en la pestaña de YouTube que tienes abierta, el identificador, título, autor, duración y miniatura del video y la lista de subtítulos disponibles; y, al importar, la pista de subtítulos que eliges. No lee tu historial, otras pestañas ni otras webs.",
                     "Sesión: lee la cookie de sesión de jellylang.com (jellylang_token) para enviar la importación a tu cuenta. No guarda ese token ni tu contraseña.",
                     "Qué envía: solo a los servidores de Jellylang, y solo el video y los subtítulos que decides importar, junto con el idioma, curso y nivel que elijas. No usa analítica, publicidad ni servicios de terceros.",
                     "Qué guarda en tu navegador: tus preferencias del formulario (último idioma, curso y nivel). Se borran al desinstalar la extensión.",
-                    "El uso de la información recibida a través de la extensión cumple la Política de datos de usuario de la Chrome Web Store, incluidos los requisitos de uso limitado: no la vendemos, no la usamos para publicidad ni para fines ajenos a la importación, y nadie la lee salvo para seguridad, cumplimiento legal o con tu permiso.",
+                    "El uso de la información recibida a través de la extensión cumple la Política de datos de usuario de la Chrome Web Store, incluidos los requisitos de uso limitado: no la vendemos, no la usamos para publicidad ni para fines ajenos a la importación, y nadie la lee salvo a petición tuya, por seguridad o por cumplimiento legal.",
+                ],
+            },
+            {
+                title: "Acceso del equipo de soporte",
+                paragraphs: [
+                    "Para ayudarte con un problema, un administrador de Jellylang puede ver tu cuenta tal como tú la ves, en modo de solo lectura: no puede cambiar nada en ella. Solo lo hace si nos lo pides, por seguridad o por obligación legal, y cada acceso queda registrado.",
                 ],
             },
             {
@@ -130,14 +136,20 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
             {
                 title: "Browser extension (Jellylang Importer)",
                 paragraphs: [
-                    "The Chrome extension has a single purpose: importing the YouTube video you are watching, with its subtitles, into your Jellylang library. It only acts when you open the extension and click “Import”.",
+                    "The Chrome extension has a single purpose: importing the YouTube video you are watching, with its subtitles, into your Jellylang library. It looks up the video when you open the extension, and only saves something to your account when you click “Import”.",
                 ],
                 items: [
-                    "What it reads: on the YouTube tab you have open, the video's ID, title, author, duration and thumbnail and the list of available subtitles; and the subtitle track you choose. It does not read your history, other tabs or other websites.",
+                    "What it reads: when you open the extension, on the YouTube tab you have open, the video's ID, title, author, duration and thumbnail and the list of available subtitles; and, when you import, the subtitle track you choose. It does not read your history, other tabs or other websites.",
                     "Session: it reads the jellylang.com session cookie (jellylang_token) to send the import to your account. It does not store that token or your password.",
                     "What it sends: only to Jellylang's servers, and only the video and subtitles you decide to import, along with the language, course and level you choose. It uses no analytics, advertising or third-party services.",
                     "What it stores in your browser: your form preferences (last language, course and level). They are deleted when you uninstall the extension.",
-                    "The use of information received through the extension adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements: we do not sell it, we do not use it for advertising or for purposes unrelated to importing, and no one reads it except for security, legal compliance or with your permission.",
+                    "The use of information received through the extension adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements: we do not sell it, we do not use it for advertising or for purposes unrelated to importing, and no one reads it except at your request, for security or for legal compliance.",
+                ],
+            },
+            {
+                title: "Support team access",
+                paragraphs: [
+                    "To help you with a problem, a Jellylang administrator can view your account as you see it, in read-only mode: they cannot change anything in it. They only do so if you ask us to, for security or where legally required, and every access is logged.",
                 ],
             },
             {

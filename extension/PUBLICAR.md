@@ -5,6 +5,8 @@ Todo lo que pide el formulario de la tienda está aquí, listo para copiar y peg
 ## 0. Antes de empezar
 
 - [ ] La web de producción funciona en `https://jellylang.com` (la API en `https://jellylang.com/api`).
+- [ ] **El registro está abierto** (`/admin` › Ajustes › Registro abierto; necesita el correo SMTP configurado). La ficha promete una cuenta gratuita: con el registro cerrado nadie puede crearla.
+- [ ] **Probaste el paquete contra YouTube real** (paso 1): las pruebas automáticas usan un YouTube simulado.
 - [ ] La política de privacidad con la sección de la extensión está desplegada: `https://jellylang.com/privacy`. **Despliega la web antes de enviar la extensión**: el revisor la abre.
 - [ ] Una cuenta de prueba para el revisor (correo y contraseña, con al menos un idioma de estudio). Sin ella no puede probar nada y es motivo de rechazo.
 - [ ] Probaste el paquete a mano en tu Chrome contra producción (paso 1).
@@ -17,7 +19,7 @@ node extension/scripts/build.mjs
 
 Crea `extension/dist/jellylang-importer-<versión>.zip`. El paquete apunta solo a `https://jellylang.com`, no pide permisos sobre `localhost` y no muestra los ajustes de servidor. La carpeta `extension/` sigue siendo la versión de desarrollo.
 
-**Pruébalo antes de subirlo:** en `chrome://extensions`, quita la versión de desarrollo, pulsa «Cargar descomprimida» y elige `extension/dist/package/`. Inicia sesión en jellylang.com, abre un video de YouTube con subtítulos e impórtalo.
+**Pruébalo antes de subirlo** (con varios videos: subtítulos manuales, automáticos y un Short): en `chrome://extensions`, quita la versión de desarrollo, pulsa «Cargar descomprimida» y elige `extension/dist/package/`. Inicia sesión en jellylang.com, abre un video de YouTube con subtítulos e impórtalo.
 
 Para cada actualización: sube `version` en `extension/manifest.json` (por ejemplo `1.0.1`), vuelve a ejecutar el script y sube el ZIP nuevo.
 
@@ -58,7 +60,7 @@ FEATURES
 • Importing the same video again updates the lesson instead of duplicating it.
 
 PRIVACY
-• It only acts when you open it and click Import.
+• It looks up the video when you open it, and saves to your account only when you click Import.
 • It only talks to YouTube and to Jellylang's servers. No analytics, ads or third-party services.
 • It never stores your password or session token.
 
@@ -84,7 +86,7 @@ FUNCIONES
 • Volver a importar el mismo video actualiza la lección en lugar de duplicarla.
 
 PRIVACIDAD
-• Solo actúa cuando la abres y pulsas Importar.
+• Consulta el video cuando la abres y solo guarda en tu cuenta cuando pulsas Importar.
 • Solo habla con YouTube y con los servidores de Jellylang. Sin analítica, anuncios ni servicios de terceros.
 • Nunca guarda tu contraseña ni tu token de sesión.
 
@@ -136,7 +138,7 @@ When the user clicks the extension icon on a YouTube video page, the popup needs
 
 **Acceso al sitio youtube.com (content scripts)**
 ```
-Content scripts on https://www.youtube.com/* read the current video's ID, title, author, duration, thumbnail and list of subtitle tracks, and download the subtitle track the user selects. This only happens when the user opens the extension popup and clicks Import. Nothing is read from other websites.
+Content scripts on https://www.youtube.com/* read the current video's ID, title, author, duration, thumbnail and list of subtitle tracks, and download the subtitle track the user selects. The video details and track list are read when the user opens the extension popup; the chosen subtitle track is downloaded and sent to Jellylang only when the user clicks Import. Nothing is read from other websites.
 ```
 
 **Permiso de host `https://jellylang.com/*`**
@@ -186,7 +188,7 @@ Steps:
 3. Click the Jellylang Importer icon in the toolbar. The popup shows the video title, the language (English) and the subtitle track.
 4. Click "Import". When it finishes, click "Open the lesson" to see the imported lesson on jellylang.com.
 
-The extension only acts when the popup is opened. It only communicates with youtube.com and jellylang.com.
+The extension only runs when the popup is opened (it reads the video details then, and sends the subtitles to Jellylang only on Import). It only communicates with youtube.com and jellylang.com.
 ```
 
 Elige un video con subtítulos en el idioma que tiene configurado la cuenta de prueba y comprueba antes que se importa bien.
