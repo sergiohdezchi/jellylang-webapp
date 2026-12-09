@@ -199,5 +199,5 @@ Pulsa **Enviar para revisión**. Suele tardar entre unos días y un par de seman
 
 ## 9. Después de publicar
 
-- Cambia los pasos de la guía de la web (`import.extension_step1/2` en `web/src/i18n/messages.ts`) para que enlacen a la ficha de la tienda en lugar de «Cargar descomprimida».
+- La guía de la web ya enlaza a la ficha: https://chromewebstore.google.com/detail/jellylang-importer/lhjpgemflefkepdgclajfijpkmddkhpo (constante `STORE_URL` en `web/src/components/ExtensionGuide.tsx`).
 - La extensión también se puede publicar en Microsoft Edge Add-ons con el mismo ZIP (https://partner.microsoft.com/dashboard/microsoftedge).
